@@ -1,0 +1,93 @@
+{
+  "id": "shing-mun-redoubt-1941",
+  "title": {
+    "en": "Shing Mun Redoubt — The Inner Line",
+    "zh-HK": "城門碉堡——醉酒灣防線"
+  },
+  "historicalDate": "1941-12-09/10",
+  "historicalMode": true,
+  "historicalOutcome": "redoubt_lost",
+  "historicalStatus": "documented_event_gameplay_abstraction",
+  "briefing": {
+    "en": "Night of 9/10 December 1941. You command a fictionalized defensive group representing the 2nd Battalion, The Royal Scots at the Shing Mun position. The position is historically lost. Your task is to maintain cohesion, manage ammunition and preserve as many defenders as possible before an orderly withdrawal is no longer possible.",
+    "zh-HK": "1941年12月9日至10日夜間。你將指揮一支虛構化防守小隊，代表駐守城門一帶的蘇格蘭皇家軍團第二營。歷史上該據點最終失守。你的任務是在防線無法繼續維持前，盡量保持部隊組織、管理彈藥，並保存守軍。"
+  },
+  "map": {
+    "id": "shing-mun-abstract-01",
+    "width": 960,
+    "height": 640,
+    "scale": "not_to_scale_gameplay_abstraction",
+    "terrain": [
+      { "id": "reservoir", "type": "water", "blocksMovement": true, "blocksLineOfSight": false },
+      { "id": "woodland-west", "type": "woodland", "cover": 0.35, "blocksLineOfSight": true },
+      { "id": "woodland-east", "type": "woodland", "cover": 0.35, "blocksLineOfSight": true },
+      { "id": "ridge", "type": "high_ground", "cover": 0.15, "blocksMovement": false },
+      { "id": "redoubt", "type": "fortification", "cover": 0.8, "blocksMovement": false },
+      { "id": "wire", "type": "obstacle", "cover": 0.0, "blocksMovement": false, "movementCost": 2.0 }
+    ],
+    "positions": [
+      { "id": "pb400", "label": "PB400", "x": 300, "y": 280, "cover": 0.8, "kind": "pillbox" },
+      { "id": "pb401", "label": "PB401", "x": 420, "y": 230, "cover": 0.8, "kind": "pillbox" },
+      { "id": "pb402", "label": "PB402", "x": 500, "y": 350, "cover": 0.8, "kind": "pillbox" },
+      { "id": "pb403", "label": "PB403", "x": 350, "y": 420, "cover": 0.8, "kind": "pillbox" },
+      { "id": "fallback", "label": "Fallback Position", "x": 180, "y": 500, "cover": 0.45, "kind": "fallback" }
+    ]
+  },
+  "forces": {
+    "defenders": [
+      {
+        "id": "royal-scots-defence-group",
+        "displayName": {
+          "en": "Royal Scots Defence Group",
+          "zh-HK": "蘇格蘭皇家軍團防守組"
+        },
+        "historicalUnit": "2nd Battalion, The Royal Scots",
+        "historicalStrengthNote": "AFCD describes approximately 30 soldiers defending the Redoubt area; this scenario group is a gameplay abstraction, not a verified company/platoon order of battle.",
+        "strength": 12,
+        "positionId": "pb401",
+        "morale": 0.8,
+        "suppression": 0,
+        "weaponId": "rifle-section-standard"
+      }
+    ],
+    "opposingPressure": {
+      "representation": "abstract_contact_events",
+      "historicalFormationReference": "Japanese 228th Infantry Regiment",
+      "exactStrength": null,
+      "exactRoute": null,
+      "note": "Do not treat this abstract pressure system as a reconstruction of historical routes, force composition or attack sequence."
+    }
+  },
+  "weapons": [
+    {
+      "id": "rifle-section-standard",
+      "displayName": { "en": "Rifle Section", "zh-HK": "步槍組" },
+      "magazineCapacity": 5,
+      "reloadSeconds": 4,
+      "effectiveRange": 180,
+      "accuracy": 0.48,
+      "fireIntervalSeconds": 1.2
+    }
+  ],
+  "scenario": {
+    "durationSeconds": 600,
+    "tickRate": 10,
+    "seed": 19411209,
+    "pressureEvents": [
+      { "atSeconds": 90, "type": "contact_report", "messageKey": "contact_uncertain" },
+      { "atSeconds": 240, "type": "morale_test", "messageKey": "pressure_increases" },
+      { "atSeconds": 420, "type": "withdrawal_warning", "messageKey": "position_untenable" },
+      { "atSeconds": 600, "type": "historical_outcome", "result": "redoubt_lost" }
+    ]
+  },
+  "afterActionMetrics": [
+    "survivingStrength",
+    "cohesion",
+    "ammunitionDiscipline",
+    "ordersCompleted",
+    "withdrawalReadiness"
+  ],
+  "sources": [
+    "docs/PHASE_1_SHING_MUN_RESEARCH.md"
+  ]
+}
