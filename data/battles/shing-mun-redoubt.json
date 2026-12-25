@@ -114,6 +114,20 @@
         "morale": 0.8,
         "suppression": 0,
         "weaponId": "rifle-section-standard"
+      },
+      {
+        "id": "reserve-defence-group",
+        "displayName": {
+          "en": "Reserve Defence Group (gameplay abstraction)",
+          "zh-HK": "預備防守組（遊戲抽象編制）"
+        },
+        "historicalUnit": null,
+        "historicalStrengthNote": "Entirely fictional reserve group added for gameplay; it does not represent an identified historical formation or verified order of battle.",
+        "strength": 8,
+        "positionId": "pb403",
+        "morale": 0.72,
+        "suppression": 0,
+        "weaponId": "rifle-section-standard"
       }
     ],
     "opposingPressure": {
