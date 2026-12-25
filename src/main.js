@@ -1,6 +1,7 @@
 import './style.css';
 import scenario from '../data/battles/shing-mun-redoubt.json';
 import { createUnit, issueOrder, tickUnit, fireAtTarget, addSuppression, applyCasualties } from './battle/battle-engine.js';
+import { coverAt, hasLineOfSight, nearestCoverPosition } from './battle/tactical-geometry.js';
 
 const app = document.querySelector('#app');
 const state = {
@@ -18,7 +19,8 @@ const state = {
   enemiesDefeated: 0,
   randomSeed: scenario.scenario.seed,
   unit: null,
-  enemies: []
+  enemies: [],
+  speed: 1
 };
 
 const t = {
@@ -28,7 +30,7 @@ const t = {
     mapNote: 'GAMEPLAY MAP — NOT TO SCALE / NOT A HISTORICAL TACTICAL PLAN',
     friendly: 'DEFENDING FORCE', orders: 'COMMANDS', hold: 'HOLD', move: 'MOVE',
     fire: 'FIRE AT WILL', cease: 'CEASE FIRE', reload: 'RELOAD', withdraw: 'WITHDRAW',
-    pause: 'PAUSE', resume: 'RESUME', restart: 'RESTART', time: 'ELAPSED',
+    pause: 'PAUSE', resume: 'RESUME', restart: 'RESTART', time: 'ELAPSED', speed: 'SPEED',
     strength: 'STRENGTH', morale: 'COHESION', ammo: 'MAGAZINE', status: 'STATUS',
     ready: 'READY', reloading: 'RELOADING', pinned: 'PINNED', moving: 'MOVING',
     holdStatus: 'HOLDING', fireStatus: 'ENGAGING', withdrawn: 'WITHDRAWN',
@@ -52,7 +54,7 @@ const t = {
     mapNote: '遊戲抽象地圖——並非按比例繪製，亦非歷史戰術圖',
     friendly: '防守部隊', orders: '指揮命令', hold: '固守', move: '移動',
     fire: '自由射擊', cease: '停止射擊', reload: '重新裝填', withdraw: '撤退',
-    pause: '暫停', resume: '繼續', restart: '重新開始', time: '已經歷時間',
+    pause: '暫停', resume: '繼續', restart: '重新開始', time: '已經歷時間', speed: '速度',
     strength: '兵力', morale: '部隊組織', ammo: '彈匣', status: '狀態',
     ready: '就緒', reloading: '裝填中', pinned: '受壓制', moving: '移動中',
     holdStatus: '固守中', fireStatus: '交戰中', withdrawn: '已撤退',
@@ -155,6 +157,7 @@ function renderBattle() {
           <div class="map-help">${tr('mapHelp')}</div>
           <div class="bottom-controls">
             <button class="control" id="pause">${tr('pause')}</button>
+            <button class="control" id="speed">SPEED: 1×</button>
             <button class="control" id="restart">${tr('restart')}</button>
           </div>
         </section>
@@ -195,6 +198,7 @@ function renderBattle() {
   document.querySelector('#back').addEventListener('click', renderTitle);
   document.querySelector('#restart').addEventListener('click', createBattle);
   document.querySelector('#pause').addEventListener('click', togglePause);
+  document.querySelector('#speed').addEventListener('click', () => { state.speed = state.speed === 1 ? 2 : 1; document.querySelector('#speed').textContent = tr('speed') + ': ' + state.speed + '×'; });
   document.querySelectorAll('[data-order]').forEach(button => {
     button.addEventListener('click', () => handleOrder(button.dataset.order));
   });
@@ -254,6 +258,16 @@ function escapeHtml(value) {
 function addEnemy(x, y) {
   state.enemies.push({ id: `contact-${state.enemies.length + 1}`, x, y, strength: 4, cover: 0.12, cooldown: 2 + random() * 2 });
 }
+function distanceTo(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function getCoverPoints() {
+  return [
+    ...scenario.map.positions.filter(p => p.kind === 'pillbox').map(p => ({ x: p.x, y: p.y, radius: 30, cover: p.cover })),
+    ...scenario.map.positions.filter(p => p.kind === 'fallback').map(p => ({ x: p.x, y: p.y, radius: 34, cover: p.cover })),
+    { x: 105, y: 310, radius: 58, cover: 0.35 },
+    { x: 720, y: 270, radius: 58, cover: 0.35 },
+    { x: 730, y: 500, radius: 70, cover: 0.4 }
+  ];
+}
 function updateSimulation(dt) {
   if (state.paused || state.ended) return;
   state.elapsed = Math.min(scenario.scenario.durationSeconds, state.elapsed + dt);
@@ -277,10 +291,16 @@ function updateSimulation(dt) {
   }
   for (const enemy of state.enemies) {
     if (enemy.strength <= 0) continue;
-    enemy.x -= 4 * dt;
+    const coverPoints = getCoverPoints();
+    const coverTarget = nearestCoverPosition(enemy, coverPoints);
+    const targetPoint = coverTarget && distanceTo(enemy, coverTarget) > 34 ? coverTarget : state.unit;
+    const dx = targetPoint.x - enemy.x, dy = targetPoint.y - enemy.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    enemy.x += (dx / distance) * 13 * dt;
+    enemy.y += (dy / distance) * 13 * dt;
     enemy.cooldown -= dt;
     if (enemy.cooldown <= 0 && Math.hypot(enemy.x - state.unit.x, enemy.y - state.unit.y) < 390) {
-      state.unit = addSuppression(state.unit, 0.035);
+      state.unit = addSuppression(state.unit, 0.035 + coverAt(state.unit, coverPoints) * 0.01);
       if (random() < 0.18) {
         state.unit = applyCasualties(state.unit, 1);
         state.unit.morale = Math.max(0, state.unit.morale - 0.035);
@@ -290,10 +310,10 @@ function updateSimulation(dt) {
     }
   }
   if (state.unit.order === 'fire' && state.unit.status !== 'reloading' && state.unit.status !== 'destroyed') {
-    const target = state.enemies.filter(enemy => enemy.strength > 0)
-      .sort((a,b) => Math.hypot(a.x-state.unit.x,a.y-state.unit.y) - Math.hypot(b.x-state.unit.x,b.y-state.unit.y))[0];
+    const target = state.enemies.filter(enemy => enemy.strength > 0 && hasLineOfSight(state.unit, enemy))
+      .sort((a,b) => distanceTo(a,state.unit) - distanceTo(b,state.unit))[0];
     if (target) {
-      const result = fireAtTarget(state.unit, target, { random, cover: target.cover });
+      const result = fireAtTarget(state.unit, target, { random, cover: coverAt(target, getCoverPoints()) });
       state.unit = result.unit;
       if (result.reason === 'hit') {
         target.strength -= 1;
@@ -394,12 +414,12 @@ function frame(timestamp) {
   const dt = Math.min((timestamp-previous)/1000,0.05);
   previous = timestamp;
   if (state.running && !state.paused && !state.ended) {
-    accumulator += dt;
+    accumulator += dt * state.speed;
     while (accumulator >= 0.1) {
       updateSimulation(0.1);
       accumulator -= 0.1;
     }
-    if (Math.floor(state.elapsed*10)%2===0) drawBattlefield();
+    drawBattlefield();
   }
   requestAnimationFrame(frame);
 }
