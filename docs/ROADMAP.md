@@ -26,11 +26,13 @@
 - [x] Main menu and first mission entry.
 - [x] One schematic tactical map and one playable mission.
 - [x] Single-group selection and movement/withdrawal orders.
-- [ ] Complete line-of-sight and terrain-aware combat resolution; initial firing, cover modifier and casualty logic are implemented.
+- [x] Initial line-of-sight checks against schematic woodland blockers.
+- [x] Cover values for woodland, pillboxes and fallback positions; combat hit chance uses target cover.
+- [ ] Validate terrain-aware combat balance and add robust obstacle/path collision handling.
 - [x] Magazine capacity and reload state.
-- [x] Pause and battle completion; speed controls remain outstanding.
+- [x] Pause, battle completion and 1×/2× simulation speed control.
 - [x] Minimal after-action report.
-- [x] Initial automated tests for reload, movement, firing, cover, suppression and casualties; CI verification pending.
+- [x] Automated tests for reload, movement, firing, cover, suppression, casualties, line of sight and cover selection; latest CI run must be confirmed green.
 
 **Exit condition:** a complete, repeatable battle loop works in a browser and passes CI/browser playtesting. Current implementation is an early prototype; exit condition not yet met.
 
@@ -45,10 +47,11 @@
 ## Phase 4 — AI and tactical depth
 
 - [ ] Squad-level orders and role-aware behaviour.
-- [ ] Cover seeking and suppression response.
+- [x] Basic enemy movement towards nearby cover points (prototype behaviour).
+- [ ] Suppression response and tactical repositioning.
 - [ ] Reload and ammunition awareness.
 - [ ] Better pathfinding and tactical movement.
-- [ ] Enemy AI with difficulty and fairness testing.
+- [ ] Enemy AI firing, threat prioritisation, difficulty and fairness testing.
 
 ## Phase 5 — Content, localisation and polish
 
