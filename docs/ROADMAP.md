@@ -28,7 +28,6 @@
 - [x] Two independently selectable groups with separate strength, morale, suppression, ammunition, movement and combat state.
 - [x] Per-group HOLD / MOVE / FIRE / CEASE FIRE / RELOAD / WITHDRAW orders.
 - [x] After-action report breaks out surviving strength by group.
-- [x] Single-group selection and movement/withdrawal orders (superseded by multi-group control).
 - [x] Initial line-of-sight checks against schematic woodland blockers.
 - [x] Cover values for woodland, pillboxes and fallback positions; combat hit chance uses target cover.
 - [ ] Validate terrain-aware combat balance and add robust obstacle/path collision handling.
