@@ -50,9 +50,12 @@
 ## Phase 4 — AI and tactical depth
 
 - [x] Independent squad-level orders and per-group combat state.
-- [ ] Role-aware behaviour, suppression response and tactical repositioning.
+- [x] Basic autonomous cover-seeking when a squad is pinned and exposed.
+- [x] Threat selection prioritises visible contacts in effective range, accounting for nearby friendly groups.
+- [ ] Role-aware behaviour, deeper suppression response and terrain-aware tactical repositioning.
 - [x] Basic enemy movement towards nearby cover points (prototype behaviour).
-- [ ] Suppression response and tactical repositioning.
+- [x] Basic suppression-triggered cover movement.
+- [ ] More advanced suppression response and tactical repositioning.
 - [ ] Reload and ammunition awareness.
 - [ ] Better pathfinding and tactical movement.
 - [x] Enemy contact firing requires range and line of sight.
