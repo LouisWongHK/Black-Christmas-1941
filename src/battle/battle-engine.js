@@ -36,6 +36,7 @@ export function issueOrder(unit, order, targetPosition = null) {
   }
 
   const next = structuredClone(unit);
+  const previousOrder = next.order;
   next.order = order;
   next.targetPosition = targetPosition ? { x: targetPosition.x, y: targetPosition.y } : null;
 
@@ -44,7 +45,7 @@ export function issueOrder(unit, order, targetPosition = null) {
       next.status = "ready";
       next.order = "hold";
     } else {
-      next.reloadReturnOrder = next.order === "fire" ? "fire" : "hold";
+      next.reloadReturnOrder = previousOrder === "fire" ? "fire" : "hold";
       next.weapon.reloadRemaining = next.weapon.reloadSeconds;
       next.status = "reloading";
     }
