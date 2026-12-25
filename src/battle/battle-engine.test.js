@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  addSuppression,\n  applyCasualties,
+  addSuppression,
+  applyCasualties,
   canFire,
   createUnit,
   fireAtTarget,
