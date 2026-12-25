@@ -30,7 +30,8 @@ describe("battle engine", () => {
   });
 
   it("prevents firing while the unit is reloading", () => {
-    const unit = issueOrder(makeUnit(), "reload");
+    const fired = fireAtTarget(makeUnit(), { x: 20, y: 0 }, { random: () => 1 }).unit;
+    const unit = issueOrder(fired, "reload");
     expect(canFire(unit, { x: 20, y: 0 })).toEqual({ allowed: false, reason: "reloading" });
   });
 
