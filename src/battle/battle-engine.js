@@ -44,6 +44,7 @@ export function issueOrder(unit, order, targetPosition = null) {
       next.status = "ready";
       next.order = "hold";
     } else {
+      next.reloadReturnOrder = next.order === "fire" ? "fire" : "hold";
       next.weapon.reloadRemaining = next.weapon.reloadSeconds;
       next.status = "reloading";
     }
@@ -64,7 +65,8 @@ export function tickUnit(unit, deltaSeconds, movementSpeed = 35) {
     if (next.weapon.reloadRemaining === 0) {
       next.weapon.rounds = next.weapon.magazineCapacity;
       next.status = "ready";
-      if (next.order === "reload") next.order = "hold";
+      if (next.order === "reload") next.order = next.reloadReturnOrder ?? "hold";
+      next.reloadReturnOrder = null;
     }
   }
 
