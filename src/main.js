@@ -18,17 +18,21 @@ const state = {
   hits: 0,
   enemiesDefeated: 0,
   randomSeed: scenario.scenario.seed,
-  unit: null,
+  units: [],
   enemies: [],
   speed: 1
 };
+Object.defineProperty(state, 'unit', {
+  get() { return state.units.find(unit => unit.id === state.selectedId) ?? state.units[0] ?? null; },
+  set(value) { if (!value) return; const index = state.units.findIndex(unit => unit.id === value.id); if (index >= 0) state.units[index] = value; else state.units.push(value); }
+});
 
 const t = {
   en: {
     start: 'ENTER THE DEFENCE', back: 'MAIN MENU', objective: 'MISSION OBJECTIVE',
     objectiveText: 'Maintain cohesion, manage ammunition and preserve the defenders.',
     mapNote: 'GAMEPLAY MAP — NOT TO SCALE / NOT A HISTORICAL TACTICAL PLAN',
-    friendly: 'DEFENDING FORCE', orders: 'COMMANDS', hold: 'HOLD', move: 'MOVE',
+    friendly: 'DEFENDING FORCE', selectGroup: 'SELECT GROUP', reserve: 'RESERVE · GAMEPLAY ABSTRACTION', orders: 'COMMANDS', hold: 'HOLD', move: 'MOVE',
     fire: 'FIRE AT WILL', cease: 'CEASE FIRE', reload: 'RELOAD', withdraw: 'WITHDRAW',
     pause: 'PAUSE', resume: 'RESUME', restart: 'RESTART', time: 'ELAPSED', speed: 'SPEED',
     strength: 'STRENGTH', morale: 'COHESION', ammo: 'MAGAZINE', status: 'STATUS',
@@ -52,7 +56,7 @@ const t = {
     start: '進入戰場', back: '返回主選單', objective: '任務目標',
     objectiveText: '維持部隊組織、管理彈藥，並盡量保存守軍。',
     mapNote: '遊戲抽象地圖——並非按比例繪製，亦非歷史戰術圖',
-    friendly: '防守部隊', orders: '指揮命令', hold: '固守', move: '移動',
+    friendly: '防守部隊', selectGroup: '選擇部隊', reserve: '預備組 · 遊戲抽象編制', orders: '指揮命令', hold: '固守', move: '移動',
     fire: '自由射擊', cease: '停止射擊', reload: '重新裝填', withdraw: '撤退',
     pause: '暫停', resume: '繼續', restart: '重新開始', time: '已經歷時間', speed: '速度',
     strength: '兵力', morale: '部隊組織', ammo: '彈匣', status: '狀態',
@@ -92,8 +96,11 @@ function createBattle() {
   const weapon = scenario.weapons[0];
   const config = scenario.forces.defenders[0];
   const start = scenario.map.positions.find(p => p.id === config.positionId);
-  state.unit = createUnit(config, weapon, start);
-  state.unit.order = 'hold';
+  const reserveConfig = scenario.forces.defenders[1];
+  const reserveStart = scenario.map.positions.find(p => p.id === reserveConfig.positionId);
+  state.units = [createUnit(config, weapon, start), createUnit(reserveConfig, weapon, reserveStart)];
+  state.units.forEach(unit => { unit.order = 'hold'; });
+  state.selectedId = config.id;
   state.enemies = [];
   state.elapsed = 0;
   state.paused = false;
@@ -162,9 +169,7 @@ function renderBattle() {
           </div>
         </section>
         <aside class="command-panel">
-          <div class="panel-section"><div class="eyebrow">${tr('friendly')}</div><div class="unit-card selected">
-            <div class="unit-symbol">RS</div><div class="unit-info"><strong>${scenario.forces.defenders[0].displayName[state.language]}</strong><small>2ND BATTALION · THE ROYAL SCOTS</small></div><span class="alive-dot"></span>
-          </div></div>
+          <div class="panel-section"><div class="eyebrow">${tr('selectGroup')}</div><div class="squad-list" id="squad-list"></div></div>
           <div class="panel-section"><div class="eyebrow">${tr('status')}</div>
             <div class="stat-grid">
               <div class="stat"><span>${tr('strength')}</span><strong id="strength">12 / 12</strong></div>
@@ -199,6 +204,14 @@ function renderBattle() {
   document.querySelector('#restart').addEventListener('click', createBattle);
   document.querySelector('#pause').addEventListener('click', togglePause);
   document.querySelector('#speed').addEventListener('click', () => { state.speed = state.speed === 1 ? 2 : 1; document.querySelector('#speed').textContent = tr('speed') + ': ' + state.speed + '×'; });
+  document.querySelector('#squad-list').addEventListener('click', event => {
+    const card = event.target.closest('[data-unit]');
+    if (!card) return;
+    state.selectedId = card.dataset.unit;
+    state.moveMode = false;
+    document.querySelector('#move-hint').hidden = true;
+    updateHud(); drawBattlefield();
+  });
   document.querySelectorAll('[data-order]').forEach(button => {
     button.addEventListener('click', () => handleOrder(button.dataset.order));
   });
@@ -243,7 +256,15 @@ function handleMapClick(event) {
 function updateHud() {
   if (!document.querySelector('#strength')) return;
   document.querySelector('#clock').textContent = formatTime(state.elapsed);
-  document.querySelector('#strength').textContent = `${state.unit.strength} / 12`;
+  document.querySelector('#squad-list').innerHTML = state.units.map((unit,index) => {
+    const config = scenario.forces.defenders[index];
+    const selected = unit.id === state.selectedId;
+    const label = config.displayName[state.language];
+    const status = unit.strength <= 0 ? (state.language === 'en' ? 'LOST' : '失去戰力') : unit.status === 'reloading' ? tr('reloading') : unit.status === 'pinned' ? tr('pinned') : unit.order === 'fire' ? tr('fireStatus') : unit.order === 'move' || unit.order === 'withdraw' ? tr('moving') : tr('holdStatus');
+    return `<button class="unit-card squad-card ${selected ? 'selected' : ''}" data-unit="${escapeHtml(unit.id)}" aria-pressed="${selected}"><span class="unit-symbol">${index===0?'RS':'R'}</span><span class="unit-info"><strong>${escapeHtml(label)}</strong><small>${unit.strength}/${config.strength} · ${status}</small></span><span class="alive-dot ${unit.strength<=0?'dead':''}"></span></button>`;
+  }).join('');
+  const selectedConfig = scenario.forces.defenders.find(item => item.id === state.unit.id);
+  document.querySelector('#strength').textContent = `${state.unit.strength} / ${selectedConfig.strength}`;
   document.querySelector('#morale').textContent = `${Math.round(state.unit.morale * 100)}%`;
   document.querySelector('#ammo').textContent = state.unit.status === 'reloading'
     ? `${state.unit.weapon.rounds} / ${state.unit.weapon.magazineCapacity} · ${state.unit.weapon.reloadRemaining.toFixed(1)}s`
@@ -271,7 +292,7 @@ function getCoverPoints() {
 function updateSimulation(dt) {
   if (state.paused || state.ended) return;
   state.elapsed = Math.min(scenario.scenario.durationSeconds, state.elapsed + dt);
-  state.unit = tickUnit(state.unit, dt, 42);
+  state.units = state.units.map(unit => tickUnit(unit, dt, 42));
   while (state.eventIndex < scenario.scenario.pressureEvents.length &&
     state.elapsed >= scenario.scenario.pressureEvents[state.eventIndex].atSeconds) {
     const event = scenario.scenario.pressureEvents[state.eventIndex++];
@@ -280,63 +301,54 @@ function updateSimulation(dt) {
       addEnemy(850, 430);
       addMessage(tr('contact'));
     } else if (event.type === 'morale_test') {
-      state.unit = addSuppression(state.unit, 0.12);
-      state.unit.morale = Math.max(0, state.unit.morale - 0.08);
+      state.units = state.units.map(unit => { const next = addSuppression(unit, 0.12); next.morale = Math.max(0, next.morale - 0.08); return next; });
       addMessage(tr('pressure'));
     } else if (event.type === 'withdrawal_warning') {
-      state.unit = addSuppression(state.unit, 0.2);
-      state.unit.morale = Math.max(0, state.unit.morale - 0.12);
+      state.units = state.units.map(unit => { const next = addSuppression(unit, 0.2); next.morale = Math.max(0, next.morale - 0.12); return next; });
       addMessage(tr('warning'));
     }
   }
   for (const enemy of state.enemies) {
     if (enemy.strength <= 0) continue;
     const coverPoints = getCoverPoints();
+    const living = state.units.filter(unit => unit.strength > 0);
+    if (!living.length) break;
+    const nearest = living.slice().sort((a,b) => distanceTo(a,enemy)-distanceTo(b,enemy))[0];
     const coverTarget = nearestCoverPosition(enemy, coverPoints);
-    const targetPoint = coverTarget || state.unit;
-    const dx = targetPoint.x - enemy.x, dy = targetPoint.y - enemy.y;
-    const distance = Math.hypot(dx, dy) || 1;
-    enemy.x += (dx / distance) * 13 * dt;
-    enemy.y += (dy / distance) * 13 * dt;
+    const point = coverTarget || nearest;
+    const dx = point.x-enemy.x, dy = point.y-enemy.y, distance = Math.hypot(dx,dy)||1;
+    enemy.x += dx/distance*13*dt; enemy.y += dy/distance*13*dt;
     enemy.cooldown -= dt;
-    if (enemy.cooldown <= 0 && Math.hypot(enemy.x - state.unit.x, enemy.y - state.unit.y) < 390 && hasLineOfSight(enemy, state.unit)) {
-      const defensiveCover = coverAt(state.unit, coverPoints);
-      state.unit = addSuppression(state.unit, 0.035 * (1 - defensiveCover * 0.75));
-      if (random() < 0.18 * (1 - defensiveCover * 0.75)) {
-        state.unit = applyCasualties(state.unit, 1);
-        state.unit.morale = Math.max(0, state.unit.morale - 0.035);
-        addMessage(state.language === 'en' ? 'A defender has become a casualty.' : '一名守軍傷亡。');
-      }
-      enemy.cooldown = 3 + random() * 2;
+    const target = state.units.filter(unit=>unit.strength>0).sort((a,b)=>distanceTo(a,enemy)-distanceTo(b,enemy))[0];
+    if (target && enemy.cooldown<=0 && distanceTo(enemy,target)<390 && hasLineOfSight(enemy,target)) {
+      const cover = coverAt(target,coverPoints);
+      let next = addSuppression(target,0.035*(1-cover*0.75));
+      if (random()<0.18*(1-cover*0.75)) { next=applyCasualties(next,1); next.morale=Math.max(0,next.morale-0.035); addMessage(state.language==='en'?'A defender has become a casualty.':'一名守軍傷亡。'); }
+      state.unit=next; enemy.cooldown=3+random()*2;
     }
   }
-  if (state.unit.order === 'fire' && state.unit.status !== 'reloading' && state.unit.status !== 'destroyed') {
-    if (state.unit.weapon.rounds === 0) {
-      state.unit = issueOrder(state.unit, 'reload');
-      addMessage(tr('reloadingMsg'));
-    }
-    const target = state.enemies.filter(enemy => enemy.strength > 0 && hasLineOfSight(state.unit, enemy))
-      .sort((a,b) => distanceTo(a,state.unit) - distanceTo(b,state.unit))[0];
-    if (target && state.unit.status !== 'reloading') {
-      const result = fireAtTarget(state.unit, target, { random, cover: coverAt(target, getCoverPoints()) });
-      state.unit = result.unit;
-      if (result.reason === 'hit') {
-        target.strength -= 1;
-        state.hits += 1;
-        if (target.strength <= 0) state.enemiesDefeated += 1;
-      }
-      if (result.reason === 'hit' || result.reason === 'miss') state.shotsFired += 1;
-      if (result.reason === 'empty_magazine') addMessage(tr('outOfAmmo'));
+  for (const snapshot of [...state.units]) {
+    let unit=state.units.find(item=>item.id===snapshot.id);
+    if (!unit || unit.order!=='fire' || unit.status==='reloading' || unit.status==='destroyed') continue;
+    if (unit.weapon.rounds===0) { unit=issueOrder(unit,'reload'); state.unit=unit; addMessage(tr('reloadingMsg')); }
+    const target=state.enemies.filter(enemy=>enemy.strength>0 && hasLineOfSight(unit,enemy)).sort((a,b)=>distanceTo(a,unit)-distanceTo(b,unit))[0];
+    if (target && unit.status!=='reloading') {
+      const result=fireAtTarget(unit,target,{random,cover:coverAt(target,getCoverPoints())}); state.unit=result.unit;
+      if(result.reason==='hit'){target.strength-=1;state.hits+=1;if(target.strength<=0)state.enemiesDefeated+=1;}
+      if(result.reason==='hit'||result.reason==='miss')state.shotsFired+=1;
+      if(result.reason==='empty_magazine')addMessage(tr('outOfAmmo'));
     }
   }
-  if (state.unit.strength <= 0 || state.elapsed >= scenario.scenario.durationSeconds) finishBattle();
+  if (state.units.every(unit => unit.strength <= 0) || state.elapsed >= scenario.scenario.durationSeconds) finishBattle();
   updateHud();
 }
 function finishBattle() {
   state.ended = true;
   state.paused = true;
-  const surviving = state.unit.strength;
-  const morale = Math.round(state.unit.morale * 100);
+  const surviving = state.units.reduce((sum,unit)=>sum+unit.strength,0);
+  const totalStrength = scenario.forces.defenders.reduce((sum,unit)=>sum+unit.strength,0);
+  const morale = Math.round(state.units.reduce((sum,unit)=>sum+unit.morale,0)/state.units.length*100);
+  const groupReport = state.units.map(unit=>{const config=scenario.forces.defenders.find(item=>item.id===unit.id);return `<div class="group-report"><span>${escapeHtml(config.displayName[state.language])}</span><strong>${unit.strength} / ${config.strength}</strong></div>`;}).join('');
   const accuracy = state.shotsFired ? Math.round(state.hits / state.shotsFired * 100) : 0;
   app.insertAdjacentHTML('beforeend', `
     <div class="report-backdrop"><section class="report-card">
@@ -344,11 +356,12 @@ function finishBattle() {
       <div class="report-result">${tr('historical')}</div>
       <p class="report-copy">${tr('reportText')}</p>
       <div class="report-stats">
-        <div><span>${tr('surviving')}</span><strong>${surviving} / 12</strong></div>
+        <div><span>${tr('surviving')}</span><strong>${surviving} / ${totalStrength}</strong></div>
         <div><span>${tr('morale')}</span><strong>${morale}%</strong></div>
         <div><span>${tr('shots')}</span><strong>${state.shotsFired}</strong></div>
         <div><span>${tr('hits')}</span><strong>${state.hits} · ${accuracy}%</strong></div>
         <div><span>${tr('defeated')}</span><strong>${state.enemiesDefeated}</strong></div>
+        ${groupReport}
       </div>
       <div class="report-actions"><button class="primary" id="again">${tr('restartMission')}</button><button class="ghost" id="title">${tr('menu')}</button></div>
     </section></div>`);
@@ -386,16 +399,15 @@ function drawBattlefield() {
   const fallback = scenario.map.positions.find(p => p.id === 'fallback');
   ctx.strokeStyle = '#d1ba82'; ctx.setLineDash([5,5]); ctx.strokeRect(fallback.x-30,fallback.y-22,60,44); ctx.setLineDash([]);
   ctx.fillStyle = '#d1ba82'; ctx.font = '12px system-ui'; ctx.fillText('FALLBACK',fallback.x-29,fallback.y+39);
-  // Friendly unit and its movement destination.
-  if (state.unit.targetPosition) {
-    ctx.strokeStyle = '#d4c18e'; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(state.unit.x,state.unit.y); ctx.lineTo(state.unit.targetPosition.x,state.unit.targetPosition.y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(state.unit.targetPosition.x,state.unit.targetPosition.y,12,0,Math.PI*2); ctx.strokeStyle='#e1d3ac'; ctx.stroke();
-  }
-  ctx.beginPath(); ctx.arc(state.unit.x,state.unit.y,17,0,Math.PI*2); ctx.fillStyle='#b6c4a0'; ctx.fill(); ctx.strokeStyle='#17231d'; ctx.lineWidth=3; ctx.stroke();
-  ctx.fillStyle='#17231d'; ctx.font='bold 12px system-ui'; ctx.textAlign='center'; ctx.fillText('RS',state.unit.x,state.unit.y+4); ctx.textAlign='left';
-  ctx.fillStyle='#dce2cf'; ctx.font='12px system-ui'; ctx.fillText('ROYAL SCOTS',state.unit.x+23,state.unit.y-18);
-  ctx.fillStyle='#101713'; ctx.fillRect(state.unit.x-18,state.unit.y+22,36,4);
-  ctx.fillStyle='#9caf7d'; ctx.fillRect(state.unit.x-18,state.unit.y+22,36*(state.unit.strength/12),4);
+  // Friendly groups are independent; selection only changes the visual highlight and command target.
+  state.units.forEach((unit,index)=>{
+    const selected=unit.id===state.selectedId;
+    if(unit.targetPosition){ctx.strokeStyle=selected?'#f0d49a':'#b6c4a088';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(unit.x,unit.y);ctx.lineTo(unit.targetPosition.x,unit.targetPosition.y);ctx.stroke();ctx.setLineDash([]);}
+    ctx.beginPath();ctx.arc(unit.x,unit.y,selected?18:15,0,Math.PI*2);ctx.fillStyle=index===0?'#b6c4a0':'#d0ad79';ctx.fill();ctx.strokeStyle=selected?'#f4e4b8':'#17231d';ctx.lineWidth=selected?4:2;ctx.stroke();
+    ctx.fillStyle='#17231d';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(index===0?'RS':'R',unit.x,unit.y+4);ctx.textAlign='left';
+    ctx.fillStyle='#dce2cf';ctx.font='11px system-ui';ctx.fillText(index===0?'ROYAL SCOTS':'RESERVE GROUP',unit.x+22,unit.y-18);
+    ctx.fillStyle='#101713';ctx.fillRect(unit.x-18,unit.y+21,36,4);ctx.fillStyle=index===0?'#9caf7d':'#d0ad79';ctx.fillRect(unit.x-18,unit.y+21,36*(unit.strength/scenario.forces.defenders[index].strength),4);
+  });
   // Hostile contacts.
   state.enemies.filter(e=>e.strength>0).forEach(enemy => {
     ctx.beginPath(); ctx.arc(enemy.x,enemy.y,13,0,Math.PI*2); ctx.fillStyle='#b36b55'; ctx.fill(); ctx.strokeStyle='#321e1a'; ctx.lineWidth=3; ctx.stroke();
