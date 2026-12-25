@@ -157,7 +157,7 @@ function renderBattle() {
           <div class="map-help">${tr('mapHelp')}</div>
           <div class="bottom-controls">
             <button class="control" id="pause">${tr('pause')}</button>
-            <button class="control" id="speed">SPEED / 速度: 1×</button>
+            <button class="control" id="speed">${tr('speed')}: 1×</button>
             <button class="control" id="restart">${tr('restart')}</button>
           </div>
         </section>
@@ -299,7 +299,7 @@ function updateSimulation(dt) {
     enemy.x += (dx / distance) * 13 * dt;
     enemy.y += (dy / distance) * 13 * dt;
     enemy.cooldown -= dt;
-    if (enemy.cooldown <= 0 && Math.hypot(enemy.x - state.unit.x, enemy.y - state.unit.y) < 390) {
+    if (enemy.cooldown <= 0 && Math.hypot(enemy.x - state.unit.x, enemy.y - state.unit.y) < 390 && hasLineOfSight(enemy, state.unit)) {
       const defensiveCover = coverAt(state.unit, coverPoints);
       state.unit = addSuppression(state.unit, 0.035 * (1 - defensiveCover * 0.75));
       if (random() < 0.18 * (1 - defensiveCover * 0.75)) {
@@ -311,9 +311,13 @@ function updateSimulation(dt) {
     }
   }
   if (state.unit.order === 'fire' && state.unit.status !== 'reloading' && state.unit.status !== 'destroyed') {
+    if (state.unit.weapon.rounds === 0) {
+      state.unit = issueOrder(state.unit, 'reload');
+      addMessage(tr('reloadingMsg'));
+    }
     const target = state.enemies.filter(enemy => enemy.strength > 0 && hasLineOfSight(state.unit, enemy))
       .sort((a,b) => distanceTo(a,state.unit) - distanceTo(b,state.unit))[0];
-    if (target) {
+    if (target && state.unit.status !== 'reloading') {
       const result = fireAtTarget(state.unit, target, { random, cover: coverAt(target, getCoverPoints()) });
       state.unit = result.unit;
       if (result.reason === 'hit') {
