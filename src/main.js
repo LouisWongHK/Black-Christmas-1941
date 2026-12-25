@@ -157,7 +157,7 @@ function renderBattle() {
           <div class="map-help">${tr('mapHelp')}</div>
           <div class="bottom-controls">
             <button class="control" id="pause">${tr('pause')}</button>
-            <button class="control" id="speed">SPEED: 1×</button>
+            <button class="control" id="speed">SPEED / 速度: 1×</button>
             <button class="control" id="restart">${tr('restart')}</button>
           </div>
         </section>
@@ -293,7 +293,7 @@ function updateSimulation(dt) {
     if (enemy.strength <= 0) continue;
     const coverPoints = getCoverPoints();
     const coverTarget = nearestCoverPosition(enemy, coverPoints);
-    const targetPoint = coverTarget && distanceTo(enemy, coverTarget) > 34 ? coverTarget : state.unit;
+    const targetPoint = coverTarget || state.unit;
     const dx = targetPoint.x - enemy.x, dy = targetPoint.y - enemy.y;
     const distance = Math.hypot(dx, dy) || 1;
     enemy.x += (dx / distance) * 13 * dt;
