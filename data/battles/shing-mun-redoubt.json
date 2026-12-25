@@ -18,19 +18,85 @@
     "height": 640,
     "scale": "not_to_scale_gameplay_abstraction",
     "terrain": [
-      { "id": "reservoir", "type": "water", "blocksMovement": true, "blocksLineOfSight": false },
-      { "id": "woodland-west", "type": "woodland", "cover": 0.35, "blocksLineOfSight": true },
-      { "id": "woodland-east", "type": "woodland", "cover": 0.35, "blocksLineOfSight": true },
-      { "id": "ridge", "type": "high_ground", "cover": 0.15, "blocksMovement": false },
-      { "id": "redoubt", "type": "fortification", "cover": 0.8, "blocksMovement": false },
-      { "id": "wire", "type": "obstacle", "cover": 0.0, "blocksMovement": false, "movementCost": 2.0 }
+      {
+        "id": "reservoir",
+        "type": "water",
+        "blocksMovement": true,
+        "blocksLineOfSight": false
+      },
+      {
+        "id": "woodland-west",
+        "type": "woodland",
+        "cover": 0.35,
+        "blocksLineOfSight": true
+      },
+      {
+        "id": "woodland-east",
+        "type": "woodland",
+        "cover": 0.35,
+        "blocksLineOfSight": true
+      },
+      {
+        "id": "ridge",
+        "type": "high_ground",
+        "cover": 0.15,
+        "blocksMovement": false
+      },
+      {
+        "id": "redoubt",
+        "type": "fortification",
+        "cover": 0.8,
+        "blocksMovement": false
+      },
+      {
+        "id": "wire",
+        "type": "obstacle",
+        "cover": 0,
+        "blocksMovement": false,
+        "movementCost": 2
+      }
     ],
     "positions": [
-      { "id": "pb400", "label": "PB400", "x": 300, "y": 280, "cover": 0.8, "kind": "pillbox" },
-      { "id": "pb401", "label": "PB401", "x": 420, "y": 230, "cover": 0.8, "kind": "pillbox" },
-      { "id": "pb402", "label": "PB402", "x": 500, "y": 350, "cover": 0.8, "kind": "pillbox" },
-      { "id": "pb403", "label": "PB403", "x": 350, "y": 420, "cover": 0.8, "kind": "pillbox" },
-      { "id": "fallback", "label": "Fallback Position", "x": 180, "y": 500, "cover": 0.45, "kind": "fallback" }
+      {
+        "id": "pb400",
+        "label": "PB400",
+        "x": 300,
+        "y": 280,
+        "cover": 0.8,
+        "kind": "pillbox"
+      },
+      {
+        "id": "pb401",
+        "label": "PB401",
+        "x": 420,
+        "y": 230,
+        "cover": 0.8,
+        "kind": "pillbox"
+      },
+      {
+        "id": "pb402",
+        "label": "PB402",
+        "x": 500,
+        "y": 350,
+        "cover": 0.8,
+        "kind": "pillbox"
+      },
+      {
+        "id": "pb403",
+        "label": "PB403",
+        "x": 350,
+        "y": 420,
+        "cover": 0.8,
+        "kind": "pillbox"
+      },
+      {
+        "id": "fallback",
+        "label": "Fallback Position",
+        "x": 180,
+        "y": 500,
+        "cover": 0.45,
+        "kind": "fallback"
+      }
     ]
   },
   "forces": {
@@ -61,8 +127,11 @@
   "weapons": [
     {
       "id": "rifle-section-standard",
-      "displayName": { "en": "Rifle Section", "zh-HK": "步槍組" },
-      "magazineCapacity": 5,
+      "displayName": {
+        "en": "Rifle Section",
+        "zh-HK": "步槍組"
+      },
+      "magazineCapacity": 10,
       "reloadSeconds": 4,
       "effectiveRange": 180,
       "accuracy": 0.48,
@@ -74,10 +143,26 @@
     "tickRate": 10,
     "seed": 19411209,
     "pressureEvents": [
-      { "atSeconds": 90, "type": "contact_report", "messageKey": "contact_uncertain" },
-      { "atSeconds": 240, "type": "morale_test", "messageKey": "pressure_increases" },
-      { "atSeconds": 420, "type": "withdrawal_warning", "messageKey": "position_untenable" },
-      { "atSeconds": 600, "type": "historical_outcome", "result": "redoubt_lost" }
+      {
+        "atSeconds": 90,
+        "type": "contact_report",
+        "messageKey": "contact_uncertain"
+      },
+      {
+        "atSeconds": 240,
+        "type": "morale_test",
+        "messageKey": "pressure_increases"
+      },
+      {
+        "atSeconds": 420,
+        "type": "withdrawal_warning",
+        "messageKey": "position_untenable"
+      },
+      {
+        "atSeconds": 600,
+        "type": "historical_outcome",
+        "result": "redoubt_lost"
+      }
     ]
   },
   "afterActionMetrics": [
