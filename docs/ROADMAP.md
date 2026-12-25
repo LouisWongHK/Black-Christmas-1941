@@ -23,16 +23,16 @@
 
 ## Phase 2 — Core playable prototype
 
-- [ ] Main menu and campaign entry.
-- [ ] One tactical map and one playable mission.
-- [ ] Selection and movement orders.
-- [ ] Basic line of sight, cover, weapon firing and damage.
-- [ ] Magazine capacity and reload state.
-- [ ] Pause, speed controls and battle completion.
-- [ ] Minimal after-action report.
-- [ ] Automated tests for core combat rules.
+- [x] Main menu and first mission entry.
+- [x] One schematic tactical map and one playable mission.
+- [x] Single-group selection and movement/withdrawal orders.
+- [ ] Complete line-of-sight and terrain-aware combat resolution; initial firing, cover modifier and casualty logic are implemented.
+- [x] Magazine capacity and reload state.
+- [x] Pause and battle completion; speed controls remain outstanding.
+- [x] Minimal after-action report.
+- [x] Initial automated tests for reload, movement, firing, cover, suppression and casualties; CI verification pending.
 
-**Exit condition:** a complete, repeatable battle loop works in a browser.
+**Exit condition:** a complete, repeatable battle loop works in a browser and passes CI/browser playtesting. Current implementation is an early prototype; exit condition not yet met.
 
 ## Phase 3 — Campaign persistence and events
 
