@@ -82,4 +82,16 @@ describe("battle engine", () => {
   it("rejects movement orders without a destination", () => {
     expect(() => issueOrder(makeUnit(), "move")).toThrow(/requires a destination/);
   });
+
+  it("keeps orders and ammunition independent between two groups", () => {
+    const first = issueOrder(makeUnit(), "fire");
+    const second = createUnit({ id: "reserve", strength: 8, morale: 0.72 }, weapon, { x: 40, y: 40 });
+    const movedFirst = issueOrder(first, "move", { x: 70, y: 0 });
+    const firedSecond = fireAtTarget(second, { x: 60, y: 40 }, { random: () => 1 }).unit;
+    expect(movedFirst.order).toBe("move");
+    expect(firedSecond.order).toBe("hold");
+    expect(firedSecond.weapon.rounds).toBe(4);
+    expect(second.weapon.rounds).toBe(5);
+    expect(first.order).toBe("fire");
+  });
 });
