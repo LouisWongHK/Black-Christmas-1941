@@ -29,7 +29,8 @@
 - [x] Initial line-of-sight checks against schematic woodland blockers.
 - [x] Cover values for woodland, pillboxes and fallback positions; combat hit chance uses target cover.
 - [ ] Validate terrain-aware combat balance and add robust obstacle/path collision handling.
-- [x] Magazine capacity and reload state.
+- [x] Ten-round rifle magazine and reload state.
+- [x] Automatic reload for a firing unit, resuming its previous fire order when reloaded.
 - [x] Pause, battle completion and 1×/2× simulation speed control.
 - [x] Minimal after-action report.
 - [x] Automated tests for reload, movement, firing, cover, suppression, casualties, line of sight and cover selection; latest CI run must be confirmed green.
@@ -51,7 +52,8 @@
 - [ ] Suppression response and tactical repositioning.
 - [ ] Reload and ammunition awareness.
 - [ ] Better pathfinding and tactical movement.
-- [ ] Enemy AI firing, threat prioritisation, difficulty and fairness testing.
+- [x] Enemy contact firing requires range and line of sight.
+- [ ] Threat prioritisation, suppression response, difficulty and fairness testing.
 
 ## Phase 5 — Content, localisation and polish
 
