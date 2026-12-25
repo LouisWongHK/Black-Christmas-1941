@@ -1,0 +1,57 @@
+:root {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #e8e1d2;
+  background: #171a1c;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    linear-gradient(90deg, rgb(12 14 15 / 92%), rgb(18 21 22 / 78%)),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgb(255 255 255 / 1.2%) 4px);
+}
+
+#app {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+.title-screen {
+  width: min(760px, 100%);
+  padding: clamp(2rem, 7vw, 5rem);
+  border: 1px solid #655b49;
+  background: rgb(23 26 28 / 88%);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+}
+
+.eyebrow, .status {
+  font: 600 0.72rem/1.4 system-ui, sans-serif;
+  letter-spacing: 0.24em;
+  color: #b8a783;
+}
+
+h1 {
+  margin: 2rem 0 0.5rem;
+  font-size: clamp(3rem, 10vw, 6.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+}
+
+.subtitle {
+  margin: 1.25rem 0 2rem;
+  font: 600 0.82rem/1.5 system-ui, sans-serif;
+  letter-spacing: 0.2em;
+}
+
+.rule { width: 4rem; height: 2px; background: #9c8053; margin: 2rem 0; }
+.intro { font-size: 1.1rem; line-height: 1.7; }
+.note { color: #a9a397; font: 0.82rem/1.6 system-ui, sans-serif; }
