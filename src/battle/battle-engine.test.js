@@ -35,6 +35,15 @@ describe("battle engine", () => {
     expect(canFire(unit, { x: 20, y: 0 })).toEqual({ allowed: false, reason: "reloading" });
   });
 
+  it("resumes the fire order after a reload completes", () => {
+    let unit = issueOrder(makeUnit(), "fire");
+    unit = fireAtTarget(unit, { x: 20, y: 0 }, { random: () => 1 }).unit;
+    unit = issueOrder(unit, "reload");
+    unit = tickUnit(unit, 4);
+    expect(unit.weapon.rounds).toBe(5);
+    expect(unit.order).toBe("fire");
+  });
+
   it("restores a full magazine only after the reload timer expires", () => {
     let unit = fireAtTarget(makeUnit(), { x: 20, y: 0 }, { random: () => 1 }).unit;
     unit = issueOrder(unit, "reload");
