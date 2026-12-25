@@ -2,7 +2,7 @@
 
 A standalone historical strategy and tactical game about the defence of Hong Kong in December 1941.
 
-> **Project status: Phase 0 — audit and architecture.** This repository is independent of [Iron Line](https://github.com/LouisWongHK/iron-line). Iron Line is a reference for selected engineering ideas only; it is not a source branch or dependency.
+> **Project status: Phase 1 — historical research and vertical-slice foundation.** This repository is independent of [Iron Line](https://github.com/LouisWongHK/iron-line). Iron Line is a reference for selected engineering ideas only; it is not a source branch or dependency.
 
 ## Project principles
 
@@ -17,7 +17,7 @@ A standalone historical strategy and tactical game about the defence of Hong Kon
 
 See [Architecture](docs/ARCHITECTURE.md), [Historical Research Protocol](docs/HISTORICAL_RESEARCH.md), and [Roadmap](docs/ROADMAP.md).
 
-No playable combat implementation is claimed at this stage. The next milestone is a historically reviewed vertical-slice specification, followed by a minimal browser prototype.
+The first engagement is scoped as Shing Mun Redoubt (night of 9/10 December 1941). Historical research, scenario data, a pure battle-rules module, initial Vitest tests and a CI workflow are now in place. The browser battlefield and playable interface are not implemented yet.
 
 ## Development
 
