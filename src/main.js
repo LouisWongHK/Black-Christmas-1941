@@ -300,8 +300,9 @@ function updateSimulation(dt) {
     enemy.y += (dy / distance) * 13 * dt;
     enemy.cooldown -= dt;
     if (enemy.cooldown <= 0 && Math.hypot(enemy.x - state.unit.x, enemy.y - state.unit.y) < 390) {
-      state.unit = addSuppression(state.unit, 0.035 + coverAt(state.unit, coverPoints) * 0.01);
-      if (random() < 0.18) {
+      const defensiveCover = coverAt(state.unit, coverPoints);
+      state.unit = addSuppression(state.unit, 0.035 * (1 - defensiveCover * 0.75));
+      if (random() < 0.18 * (1 - defensiveCover * 0.75)) {
         state.unit = applyCasualties(state.unit, 1);
         state.unit.morale = Math.max(0, state.unit.morale - 0.035);
         addMessage(state.language === 'en' ? 'A defender has become a casualty.' : '一名守軍傷亡。');
