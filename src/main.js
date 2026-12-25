@@ -2,6 +2,7 @@ import './style.css';
 import scenario from '../data/battles/shing-mun-redoubt.json';
 import { createUnit, issueOrder, tickUnit, fireAtTarget, addSuppression, applyCasualties } from './battle/battle-engine.js';
 import { coverAt, hasLineOfSight, nearestCoverPosition } from './battle/tactical-geometry.js';
+import { chooseCoverDestination, chooseThreatTarget } from './battle/tactical-ai.js';
 
 const app = document.querySelector('#app');
 const state = {
@@ -45,7 +46,7 @@ const t = {
     contact: 'Uncertain movement reported beyond the perimeter.',
     pressure: 'Pressure against the position is increasing.',
     warning: 'The position is becoming untenable. Prepare to withdraw.',
-    contactName: 'Hostile contact', mapHelp: 'Select your unit. Choose an order, then click the map for Move or Withdraw.',
+    contactName: 'Hostile contact', seekingCover: 'Heavy suppression — seeking nearby cover.', mapHelp: 'Select your unit. Choose an order, then click the map for Move or Withdraw.',
     historicalTag: 'HISTORICAL MODE', titleSub: 'THE DEFENCE OF HONG KONG',
     intro: 'A tactical prototype — Shing Mun Redoubt, night of 9/10 December 1941.',
     paused: 'SIMULATION PAUSED', moveHint: 'Click a destination on the battlefield.',
@@ -69,7 +70,7 @@ const t = {
     contact: '防線外圍發現不明動靜。',
     pressure: '敵方對防線的壓力正在增加。',
     warning: '陣地逐漸難以維持，準備撤退。',
-    contactName: '敵方接敵', mapHelp: '選擇部隊，再選擇命令；移動或撤退需要點擊地圖指定位置。',
+    contactName: '敵方接敵', seekingCover: '受到猛烈壓制，正嘗試尋找附近掩護。', mapHelp: '選擇部隊，再選擇命令；移動或撤退需要點擊地圖指定位置。',
     historicalTag: '歷史模式', titleSub: '香港保衛戰',
     intro: '戰術原型——城門碉堡，1941年12月9日至10日夜間。',
     paused: '模擬已暫停', moveHint: '請在戰場上點擊目的地。',
@@ -327,11 +328,21 @@ function updateSimulation(dt) {
       state.unit=next; enemy.cooldown=3+random()*2;
     }
   }
+  // Severe suppression triggers a basic autonomous move to nearby cover.
+  for (const snapshot of [...state.units]) {
+    const unit = state.units.find(item => item.id === snapshot.id);
+    if (!unit || unit.status !== 'pinned' || unit.order === 'move' || unit.order === 'withdraw') continue;
+    const destination = chooseCoverDestination(unit, getCoverPoints());
+    if (destination) {
+      state.unit = issueOrder(unit, 'move', destination);
+      addMessage(`${scenario.forces.defenders.find(item=>item.id===unit.id).displayName[state.language]} · ${tr('seekingCover')}`);
+    }
+  }
   for (const snapshot of [...state.units]) {
     let unit=state.units.find(item=>item.id===snapshot.id);
     if (!unit || unit.order!=='fire' || unit.status==='reloading' || unit.status==='destroyed') continue;
     if (unit.weapon.rounds===0) { unit=issueOrder(unit,'reload'); state.unit=unit; addMessage(tr('reloadingMsg')); }
-    const target=state.enemies.filter(enemy=>enemy.strength>0 && hasLineOfSight(unit,enemy)).sort((a,b)=>distanceTo(a,unit)-distanceTo(b,unit))[0];
+    const target=chooseThreatTarget(unit,state.enemies,state.units,(from,to)=>hasLineOfSight(from,to));
     if (target && unit.status!=='reloading') {
       const result=fireAtTarget(unit,target,{random,cover:coverAt(target,getCoverPoints())}); state.unit=result.unit;
       if(result.reason==='hit'){target.strength-=1;state.hits+=1;if(target.strength<=0)state.enemiesDefeated+=1;}
