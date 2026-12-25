@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addSuppression,
+  addSuppression,\n  applyCasualties,
   canFire,
   createUnit,
   fireAtTarget,
@@ -58,6 +58,14 @@ describe("battle engine", () => {
     const result = fireAtTarget(unit, { x: 20, y: 0 }, { random: () => 1, cover: 0.5 });
     expect(result.hitChance).toBeLessThan(0.25);
     expect(result.hit).toBe(false);
+  });
+
+  it("applies casualties without allowing negative strength", () => {
+    const damaged = applyCasualties(makeUnit(), 3);
+    expect(damaged.strength).toBe(9);
+    const destroyed = applyCasualties(damaged, 99);
+    expect(destroyed.strength).toBe(0);
+    expect(destroyed.status).toBe("destroyed");
   });
 
   it("rejects movement orders without a destination", () => {
