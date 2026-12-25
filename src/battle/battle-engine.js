@@ -60,6 +60,7 @@ export function tickUnit(unit, deltaSeconds, movementSpeed = 35) {
 
   if (next.weapon.reloadRemaining > 0) {
     next.weapon.reloadRemaining = Math.max(0, next.weapon.reloadRemaining - deltaSeconds);
+    if (next.weapon.reloadRemaining < 1e-9) next.weapon.reloadRemaining = 0;
     if (next.weapon.reloadRemaining === 0) {
       next.weapon.rounds = next.weapon.magazineCapacity;
       next.status = "ready";
@@ -69,6 +70,7 @@ export function tickUnit(unit, deltaSeconds, movementSpeed = 35) {
 
   next.weapon.fireCooldown = Math.max(0, next.weapon.fireCooldown - deltaSeconds);
   next.suppression = Math.max(0, next.suppression - deltaSeconds * 0.025);
+  if (next.status === "pinned" && next.suppression < 0.75) next.status = "ready";
 
   if ((next.order === "move" || next.order === "withdraw") && next.targetPosition) {
     const dx = next.targetPosition.x - next.x;
