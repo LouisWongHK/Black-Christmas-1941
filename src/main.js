@@ -1,6 +1,6 @@
 import './style.css';
 import scenario from '../data/battles/shing-mun-redoubt.json';
-import { createUnit, issueOrder, tickUnit, fireAtTarget, addSuppression } from './battle/battle-engine.js';
+import { createUnit, issueOrder, tickUnit, fireAtTarget, addSuppression, applyCasualties } from './battle/battle-engine.js';
 
 const app = document.querySelector('#app');
 const state = {
@@ -281,10 +281,15 @@ function updateSimulation(dt) {
     enemy.cooldown -= dt;
     if (enemy.cooldown <= 0 && Math.hypot(enemy.x - state.unit.x, enemy.y - state.unit.y) < 390) {
       state.unit = addSuppression(state.unit, 0.035);
+      if (random() < 0.18) {
+        state.unit = applyCasualties(state.unit, 1);
+        state.unit.morale = Math.max(0, state.unit.morale - 0.035);
+        addMessage(state.language === 'en' ? 'A defender has become a casualty.' : '一名守軍傷亡。');
+      }
       enemy.cooldown = 3 + random() * 2;
     }
   }
-  if (state.unit.order === 'fire' && state.unit.status !== 'reloading') {
+  if (state.unit.order === 'fire' && state.unit.status !== 'reloading' && state.unit.status !== 'destroyed') {
     const target = state.enemies.filter(enemy => enemy.strength > 0)
       .sort((a,b) => Math.hypot(a.x-state.unit.x,a.y-state.unit.y) - Math.hypot(b.x-state.unit.x,b.y-state.unit.y))[0];
     if (target) {
@@ -299,7 +304,7 @@ function updateSimulation(dt) {
       if (result.reason === 'empty_magazine') addMessage(tr('outOfAmmo'));
     }
   }
-  if (state.elapsed >= scenario.scenario.durationSeconds) finishBattle();
+  if (state.unit.strength <= 0 || state.elapsed >= scenario.scenario.durationSeconds) finishBattle();
   updateHud();
 }
 function finishBattle() {
@@ -364,6 +369,8 @@ function drawBattlefield() {
   ctx.beginPath(); ctx.arc(state.unit.x,state.unit.y,17,0,Math.PI*2); ctx.fillStyle='#b6c4a0'; ctx.fill(); ctx.strokeStyle='#17231d'; ctx.lineWidth=3; ctx.stroke();
   ctx.fillStyle='#17231d'; ctx.font='bold 12px system-ui'; ctx.textAlign='center'; ctx.fillText('RS',state.unit.x,state.unit.y+4); ctx.textAlign='left';
   ctx.fillStyle='#dce2cf'; ctx.font='12px system-ui'; ctx.fillText('ROYAL SCOTS',state.unit.x+23,state.unit.y-18);
+  ctx.fillStyle='#101713'; ctx.fillRect(state.unit.x-18,state.unit.y+22,36,4);
+  ctx.fillStyle='#9caf7d'; ctx.fillRect(state.unit.x-18,state.unit.y+22,36*(state.unit.strength/12),4);
   // Hostile contacts.
   state.enemies.filter(e=>e.strength>0).forEach(enemy => {
     ctx.beginPath(); ctx.arc(enemy.x,enemy.y,13,0,Math.PI*2); ctx.fillStyle='#b36b55'; ctx.fill(); ctx.strokeStyle='#321e1a'; ctx.lineWidth=3; ctx.stroke();
