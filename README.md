@@ -17,7 +17,7 @@ A standalone historical strategy and tactical game about the defence of Hong Kon
 
 See [Architecture](docs/ARCHITECTURE.md), [Historical Research Protocol](docs/HISTORICAL_RESEARCH.md), and [Roadmap](docs/ROADMAP.md).
 
-The first engagement is Shing Mun Redoubt (night of 9/10 December 1941). The prototype now includes a Canvas battlefield, bilingual command interface, movement and withdrawal orders, magazine handling, line-of-sight checks, woodland and fortification cover, basic enemy cover-seeking movement, 1×/2× speed control, contact events, casualty pressure and an after-action report. The map remains schematic, AI and combat balance are preliminary, and browser playtesting plus a green CI run are still required.
+The first engagement is Shing Mun Redoubt (night of 9/10 December 1941). The prototype now includes a Canvas battlefield, bilingual command interface, movement and withdrawal orders, ten-round rifle magazine handling, automatic reload with return to the previous fire order, line-of-sight checks for both sides, woodland and fortification cover, basic enemy cover-seeking movement, 1×/2× speed control, contact events, casualty pressure and an after-action report. The map remains schematic, AI and combat balance are preliminary, and browser playtesting plus a green CI run are still required.
 
 ## Development
 
