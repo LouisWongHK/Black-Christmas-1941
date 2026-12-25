@@ -130,3 +130,14 @@ export function addSuppression(unit, amount) {
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
+
+export function applyCasualties(unit, count = 1) {
+  const next = structuredClone(unit);
+  next.strength = Math.max(0, next.strength - Math.max(0, Math.floor(count)));
+  if (next.strength === 0) {
+    next.status = "destroyed";
+    next.order = "hold";
+    next.targetPosition = null;
+  }
+  return next;
+}
