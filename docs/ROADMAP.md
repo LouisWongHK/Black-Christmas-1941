@@ -12,11 +12,11 @@
 
 ## Phase 1 — Historical design and vertical-slice specification
 
-- [ ] Build a source-backed chronology of the Battle of Hong Kong.
-- [ ] Select one representative engagement for the first playable slice.
-- [ ] Verify geography, participating formations, objectives and likely force composition.
-- [ ] Produce a mission brief, map sketch and data schema.
-- [ ] Define the player command model and tactical readability requirements.
+- [x] Build a source-backed chronology for the first engagement (Shing Mun); broader campaign chronology remains open.
+- [x] Select Shing Mun Redoubt as the first playable slice.
+- [ ] Complete unit-level order-of-battle and wartime-map verification; current geography is an abstract gameplay layout.
+- [x] Produce a mission brief and initial scenario data schema; map is explicitly an abstract prototype layout.
+- [x] Define the initial player command model and tactical readability requirements.
 - [ ] Confirm rights or replacement plan for all visual assets.
 
 **Exit condition:** one mission can be implemented without relying on unresolved core historical assumptions.
