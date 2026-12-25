@@ -6,9 +6,35 @@
     <meta name="theme-color" content="#171a1c" />
     <meta name="description" content="BLACK CHRISTMAS: THE DEFENCE OF HONG KONG — a historical strategy and tactical game." />
     <title>BLACK CHRISTMAS: THE DEFENCE OF HONG KONG</title>
+    <style>
+      :root{color-scheme:dark;background:#111614;color:#e8e4d9;font-family:system-ui,sans-serif}
+      body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#28332b,#141b18 65%,#0d1110)}
+      #app{width:min(850px,calc(100% - 32px));min-height:50vh;display:grid;place-items:center}
+      .boot-screen{padding:40px;border:1px solid #645b47;background:#1e2520;text-align:center;max-width:620px}
+      .boot-screen h1{font:500 clamp(42px,9vw,76px)/.95 Georgia,serif;letter-spacing:-.05em;margin:16px 0}
+      .boot-screen p{color:#c1c0b6;line-height:1.6}
+      .boot-error{color:#f0b49e!important;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:12px}
+    </style>
   </head>
   <body>
-    <main id="app" aria-live="polite"></main>
-    <script type="module" src="/src/main.js"></script>
+    <main id="app" aria-live="polite">
+      <section class="boot-screen">
+        <p>HONG KONG · 1941</p>
+        <h1>BLACK CHRISTMAS</h1>
+        <p>Loading the Shing Mun battlefield…</p>
+      </section>
+    </main>
+    <script>
+      function showBootError(message) {
+        const app = document.getElementById('app');
+        if (!app || app.dataset.bootFailed) return;
+        app.dataset.bootFailed = 'true';
+        app.innerHTML = '<section class="boot-screen"><p>BLACK CHRISTMAS · STARTUP ERROR</p><h1>Unable to start</h1><p>The game files did not load correctly. Please refresh the page. If this continues, send the error below to the developer.</p><p class="boot-error"></p></section>';
+        app.querySelector('.boot-error').textContent = String(message || 'Unknown loading error');
+      }
+      window.addEventListener('error', event => showBootError(event.message || event.target?.src || 'A game file failed to load'));
+      window.addEventListener('unhandledrejection', event => showBootError(event.reason?.stack || event.reason || 'An unhandled startup error occurred'));
+    </script>
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
